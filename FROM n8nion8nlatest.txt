@@ -1,0 +1,26 @@
+FROM n8nio/n8n:latest
+
+# Crear el archivo patch
+RUN echo 'const http = require("http");\n\
+const https = require("https");\n\
+\n\
+http.globalAgent.keepAlive = true;\n\
+http.globalAgent.keepAliveMsecs = 65000;\n\
+https.globalAgent.keepAlive = true;\n\
+https.globalAgent.keepAliveMsecs = 65000;\n\
+\n\
+const originalRequest = http.request;\n\
+http.request = function(options, callback) {\n\
+  if (options && !options.timeout) {\n\
+    options.timeout = 0;\n\
+  }\n\
+  return originalRequest.call(this, options, callback);\n\
+};\n\
+\n\
+const originalHttpsRequest = https.request;\n\
+https.request = function(options, callback) {\n\
+  if (options && !options.timeout) {\n\
+    options.timeout = 0;\n\
+  }\n\
+  return originalHttpsRequest.call(this, options, callback);\n\
+};' > /patch-http-timeouts.js
